@@ -530,7 +530,8 @@ static void prv_hist_search(microrl_t* mrl, microrl_hist_dir_t dir) {
  * \param[in]       len: Record length
  */
 static void prv_hist_save_line(microrl_hist_rbuf_t* rbuf_ptr, char* line_str, size_t len) {
-    if (len > (MICRORL_ARRAYSIZE(rbuf_ptr->ring_buf) - 1)) {
+    /* A record takes 'len + 1' bytes and one more byte always stays unused */
+    if (len >= (MICRORL_ARRAYSIZE(rbuf_ptr->ring_buf) - 1)) {
         return;
     }
 
