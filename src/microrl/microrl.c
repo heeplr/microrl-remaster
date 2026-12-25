@@ -745,8 +745,8 @@ static microrlr_t prv_complete_get_input(microrl_t* mrl) {
         return microrlERRCPLT;
     }
 
-    if (mrl->cmdline_str[mrl->cursor - 1] == '\0') {
-        /* Last char is whitespace */
+    if (mrl->cursor == 0 || mrl->cmdline_str[mrl->cursor - 1] == '\0') {
+        /* Line is empty or last char is whitespace */
         tkn_str_arr[tkn_cnt++] = "";
         tkn_str_arr[tkn_cnt] = NULL;
     }
