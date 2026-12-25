@@ -1150,7 +1150,7 @@ microrlr_t microrl_processing_input(microrl_t* mrl, const void* data_ptr, size_t
             res = prv_control_char_process(mrl, ch);
         } else {
             if ((ch == ' ') && (mrl->cmdlen == 0)) {    /* Skip spaces before first command line symbol */
-                break;
+                continue;
             }
             res = prv_insert_char(mrl, ch);
         }
