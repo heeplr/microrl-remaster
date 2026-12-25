@@ -738,7 +738,7 @@ static microrlr_t prv_complete_get_input(microrl_t* mrl) {
 #endif /* MICRORL_CFG_USE_ECHO_OFF */
 
     uint8_t tkn_cnt = 0;
-    const char* tkn_str_arr[MICRORL_CFG_CMD_TOKEN_NMB] = {0};
+    const char* tkn_str_arr[MICRORL_CFG_CMD_TOKEN_NMB + 2] = {0};   /* Plus empty token and NULL */
     char** cmplt_tkn_arr;
 
     if (prv_cmdline_buf_split(mrl, tkn_str_arr, &tkn_cnt, mrl->cursor) != microrlOK) {
