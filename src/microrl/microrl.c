@@ -542,8 +542,8 @@ static void prv_hist_save_line(microrl_hist_rbuf_t* rbuf_ptr, char* line_str, si
 
     /* Don't save the same line as the last record */
     char last_record_str[MICRORL_CFG_CMDLINE_LEN + 1];
-    prv_hist_restore_line(rbuf_ptr, last_record_str,
-                              rbuf_ptr->count == 1 ? MICRORL_HIST_DIR_NONE : MICRORL_HIST_DIR_UP);
+    rbuf_ptr->count = 0;                        /* Forget navigation, so UP gives the last record */
+    prv_hist_restore_line(rbuf_ptr, last_record_str, MICRORL_HIST_DIR_UP);
     if (strcmp(line_str, last_record_str) == 0) {
         rbuf_ptr->count = 0;
         return;
