@@ -107,6 +107,14 @@ static microrlr_t prv_cmdline_buf_split(microrl_t* mrl, const char** tkn_str_arr
 
     /* Process complete string */
     while (*str != '\0') {
+        if (*str == ' ') {                      /* Skip additional whitespaces between tokens */
+            ++str;
+            continue;
+        }
+        if (num == MICRORL_CFG_CMD_TOKEN_NMB) { /* Check for number of tokens */
+            return microrlERRTKNNUM;
+        }
+
 #if MICRORL_CFG_USE_QUOTING
         if (*str == '"' || *str == '\'') {      /* Check if it starts with quote to handle escapes */
             ++str;
@@ -156,9 +164,6 @@ static microrlr_t prv_cmdline_buf_split(microrl_t* mrl, const char** tkn_str_arr
 #if MICRORL_CFG_USE_QUOTING
         }
 #endif /* MICRORL_CFG_USE_QUOTING */
-        if (num == MICRORL_CFG_CMD_TOKEN_NMB && *str != '\0') {     /* Check for number of tokens */
-            return microrlERRTKNNUM;
-        }
     }
 
     *tkn_cnt_ptr = num;
@@ -670,6 +675,9 @@ static microrlr_t prv_handle_newline(microrl_t* mrl) {
 
     status = prv_cmdline_buf_split(mrl, tkn_str_arr, &tkn_cnt, mrl->cmdlen);
     if (status == microrlOK) {
+        if (tkn_cnt == 0) {
+            goto exit;                          /* Only whitespaces */
+        }
 #if MICRORL_CFG_USE_COMMAND_HOOKS
         int exec_status = 0;
 
@@ -754,7 +762,7 @@ static microrlr_t prv_complete_get_input(microrl_t* mrl) {
         return microrlERRCPLT;
     }
 
-    if (mrl->cursor == 0 || mrl->cmdline_str[mrl->cursor - 1] == '\0') {
+    if (mrl->cursor == 0 || mrl->cmdline_str[mrl->cursor - 1] == '\0' || mrl->cmdline_str[mrl->cursor - 1] == ' ') {
         /* Line is empty or last char is whitespace */
         tkn_str_arr[tkn_cnt++] = "";
         tkn_str_arr[tkn_cnt] = NULL;
