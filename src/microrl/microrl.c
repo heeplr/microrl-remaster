@@ -741,7 +741,13 @@ static microrlr_t prv_complete_get_input(microrl_t* mrl) {
     const char* tkn_str_arr[MICRORL_CFG_CMD_TOKEN_NMB + 2] = {0};   /* Plus empty token and NULL */
     char** cmplt_tkn_arr;
 
+    /* Splitting puts '\0' into the command line, keep a copy to undo that */
+    char line_str[MICRORL_ARRAYSIZE(mrl->cmdline_str)];
+    const size_t line_cursor = mrl->cursor;
+    memcpy(line_str, mrl->cmdline_str, sizeof(line_str));
+
     if (prv_cmdline_buf_split(mrl, tkn_str_arr, &tkn_cnt, mrl->cursor) != microrlOK) {
+        memcpy(mrl->cmdline_str, line_str, sizeof(line_str));
         return microrlERRCPLT;
     }
 
@@ -753,6 +759,7 @@ static microrlr_t prv_complete_get_input(microrl_t* mrl) {
 
     cmplt_tkn_arr = mrl->get_completion_fn(mrl, tkn_cnt, tkn_str_arr);
     if (cmplt_tkn_arr[0] == NULL) {
+        memcpy(mrl->cmdline_str, line_str, sizeof(line_str));
         return microrlERRCPLT;
     }
 
@@ -785,12 +792,8 @@ static microrlr_t prv_complete_get_input(microrl_t* mrl) {
         prv_cmdline_buf_insert_text(mrl, " ", 1);
     }
 
-    /* Restore whitespaces replaced with '0' when command line buffer was split */
-    if (tkn_cnt != 0) {
-        for (size_t i = 0; i < (size_t)(tkn_cnt - 1); ++i) {
-            memset((char*)tkn_str_arr[i] + strlen(tkn_str_arr[i]), ' ', 1);
-        }
-    }
+    /* Text was only inserted at the cursor, restore everything before it */
+    memcpy(mrl->cmdline_str, line_str, line_cursor);
 
     prv_terminal_print_line(mrl, pos, 0);
 
