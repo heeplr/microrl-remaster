@@ -746,6 +746,9 @@ static microrlr_t prv_complete_get_input(microrl_t* mrl) {
     const size_t line_cursor = mrl->cursor;
     memcpy(line_str, mrl->cmdline_str, sizeof(line_str));
 
+    /* Only the text before the cursor counts, so end the line there while splitting */
+    const char cursor_ch = mrl->cmdline_str[mrl->cursor];
+    mrl->cmdline_str[mrl->cursor] = '\0';
     if (prv_cmdline_buf_split(mrl, tkn_str_arr, &tkn_cnt, mrl->cursor) != microrlOK) {
         memcpy(mrl->cmdline_str, line_str, sizeof(line_str));
         return microrlERRCPLT;
@@ -758,6 +761,8 @@ static microrlr_t prv_complete_get_input(microrl_t* mrl) {
     }
 
     cmplt_tkn_arr = mrl->get_completion_fn(mrl, tkn_cnt, tkn_str_arr);
+    const size_t last_len = strlen(tkn_str_arr[tkn_cnt - 1]);
+    mrl->cmdline_str[mrl->cursor] = cursor_ch;
     if (cmplt_tkn_arr[0] == NULL) {
         memcpy(mrl->cmdline_str, line_str, sizeof(line_str));
         return microrlERRCPLT;
@@ -783,8 +788,7 @@ static microrlr_t prv_complete_get_input(microrl_t* mrl) {
     }
 
     if (len != 0) {
-        prv_cmdline_buf_insert_text(mrl, cmplt_tkn_arr[0] + strlen(tkn_str_arr[tkn_cnt - 1]),
-                                    len - strlen(tkn_str_arr[tkn_cnt - 1]));
+        prv_cmdline_buf_insert_text(mrl, cmplt_tkn_arr[0] + last_len, len - last_len);
     }
 
     /* Insert end space if completion is performed */
