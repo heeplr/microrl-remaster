@@ -636,7 +636,13 @@ static uint8_t prv_escape_process(microrl_t* mrl, char ch) {
         }
     }
 
-    return 1;                                   /* Unknown escape sequence, stop processing */
+    /* Unknown escape sequence. If it began with '[', skip it up to its final character */
+    if (mrl->esc_code != MICRORL_ESC_NONE && ch >= ' ' && ch <= '?') {
+        mrl->esc_code = MICRORL_ESC_UNKNOWN;
+        return 0;
+    }
+
+    return 1;
 }
 #endif /* MICRORL_CFG_USE_ESC_SEQ || __DOXYGEN__ */
 
@@ -989,6 +995,7 @@ static microrlr_t prv_control_char_process(microrl_t* mrl, char ch) {
         case MICRORL_ESC_ANSI_ESC: {
 #if MICRORL_CFG_USE_ESC_SEQ
             mrl->escape = 1;
+            mrl->esc_code = MICRORL_ESC_NONE;
 #endif /* MICRORL_CFG_USE_ESC_SEQ */
             break;
         }

@@ -75,7 +75,9 @@ typedef enum {
     MICRORL_ESC_BRACKET,                        /*!< Encountered '[' character after ESC code */
     MICRORL_ESC_HOME,                           /*!< Encountered 'HOME' code after ESC code */
     MICRORL_ESC_END,                            /*!< Encountered 'END' code after ESC code */
-    MICRORL_ESC_DEL                             /*!< Encountered 'DEL' code after ESC code */
+    MICRORL_ESC_DEL,                            /*!< Encountered 'DEL' code after ESC code */
+    MICRORL_ESC_NONE,                           /*!< Nothing encountered after ESC code yet */
+    MICRORL_ESC_UNKNOWN                         /*!< Unsupported sequence, skip it to its end */
 } microrl_esc_code_t;
 
 #if MICRORL_CFG_USE_ECHO_OFF || __DOXYGEN__
