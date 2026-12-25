@@ -987,6 +987,7 @@ static microrlr_t prv_control_char_process(microrl_t* mrl, char ch) {
         case MICRORL_ESC_ANSI_VT: { /* ^K */
             mrl->out_fn(mrl, "\033[K");
             mrl->cmdlen = mrl->cursor;
+            memset(&mrl->cmdline_str[mrl->cmdlen], 0x00, MICRORL_ARRAYSIZE(mrl->cmdline_str) - mrl->cmdlen);
             break;
         }
         case MICRORL_ESC_ANSI_ENQ: { /* ^E */
