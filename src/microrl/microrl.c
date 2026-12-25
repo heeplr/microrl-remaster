@@ -498,7 +498,7 @@ static size_t prv_hist_restore_line(microrl_hist_rbuf_t* rbuf_ptr, char* line_st
         ++rec_len;
     }
 
-    memset(line_str, 0x00, MICRORL_CFG_CMDLINE_LEN);    /* Placing the found record on the command line */
+    memset(line_str, 0x00, MICRORL_CFG_CMDLINE_LEN + 1);    /* Placing the found record on the command line */
     if ((idx + rec_len) < MICRORL_ARRAYSIZE(rbuf_ptr->ring_buf)) {
         memcpy(line_str, rbuf_ptr->ring_buf + idx, rec_len);
     } else {
